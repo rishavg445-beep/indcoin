@@ -1,0 +1,38 @@
+# INDcoin toolchain compatibility decision
+
+Last checked: 2026-12-18
+
+## Proposed first-build toolchain
+
+| Component | Proposed pin | Evidence and interpretation |
+|---|---|---|
+| Cosmos SDK | v0.55.2 | Latest stable core SDK release found on 2026-12-18. Its release notes identify an important security fix and recommend upgrading. |
+| CometBFT | v0.40.1 | The SDK v0.55.2 module manifest requires CometBFT v0.40.0, while the SDK release notes explicitly say chains should also bump to v0.40.1. The official supported-version table lists the 0.40.x line. Use v0.40.1 as the proposed patch-level pin. |
+| Go | 1.26.12 | SDK v0.55.2 declares `go 1.26.11` in its go.mod, so 1.26.12 satisfies that minimum within the same Go minor line. Go's official release history lists 1.26.12 as released 2026-12-08. Go 1.27.5 is newer, but it is not selected until the actual app scaffold is compiled against it. |
+
+## Decision status
+
+**PROPOSED — NOT YET BUILD-VERIFIED.**
+
+This is a defensible starting set for the first scaffold, not proof that an INDcoin application has compiled. The exact app-level dependency graph and scaffold must be generated, formatted, built and tested in CI before these pins are marked VERIFIED. Do not silently replace the SDK's CometBFT dependency with a different major/minor line.
+
+## Important release caveats
+
+- Cosmos SDK v0.55.2 release notes call the release state-breaking and recommend a coordinated upgrade for existing chains. INDcoin has no chain state yet, but the warning reinforces that versions must be pinned before any persistent network is created.
+- Cosmos SDK v0.55.2's own go.mod currently lists CometBFT v0.40.0, while its release notes recommend v0.40.1. The latter is the proposed app-level patch update; CI must prove the resolved module graph.
+- The official Cosmos supported-version table lists Cosmos SDK 0.55.x and CometBFT 0.40.x as supported lines. This is line-level support, not a substitute for compiling this exact app.
+- Ignite CLI has not been selected. Do not install an unverified latest Ignite version and assume it generates a compatible v0.55 application. Compare its generated output against the official SDK tutorial/template before choosing it.
+
+## Primary sources checked on 2026-12-18
+
+1. Cosmos SDK supported and retiring versions: https://docs.cosmos.network/sdk/latest/release-family
+2. Cosmos SDK v0.55.2 release notes: https://github.com/cosmos/cosmos-sdk/releases/tag/v0.55.2
+3. Cosmos SDK v0.55.2 module manifest (Go and CometBFT requirements): https://github.com/cosmos/cosmos-sdk/blob/v0.55.2/go.mod
+4. CometBFT v0.40.1 release notes: https://github.com/cometbft/cometbft/releases/tag/v0.40.1
+5. CometBFT v0.40.1 module manifest: https://github.com/cometbft/cometbft/blob/v0.40.1/go.mod
+6. Official Go release history: https://go.dev/doc/devel/release
+7. Cosmos SDK v0.55.2 README and tutorial pointers: https://github.com/cosmos/cosmos-sdk/tree/v0.55.2
+
+## Next verification
+
+Generate the smallest genuine Cosmos SDK application from the official v0.55.2-compatible example/template, add exact Go/SDK/CometBFT pins, and run `go version`, `go mod graph`, `go mod verify`, `go test ./...` and `go build ./...` in GitHub Actions. Only then promote the pins from PROPOSED to VERIFIED.
