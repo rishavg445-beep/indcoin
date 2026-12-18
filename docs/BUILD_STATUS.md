@@ -109,6 +109,16 @@ The 30-day target is an ambitious development sprint, not a promise of a product
 13. If GitHub or other required tools are unavailable in a scheduled run, do not pretend to have edited files. Report the blocker and leave the repository unchanged.
 14. If user approval, a new account, paid resource, legal decision or irreversible action is required, stop and ask.
 
+## Automation workflow (updated 2026-12-18)
+
+- ChatGPT Scheduled Task: **Build INDcoin Daily**; enabled for 30 daily sessions, with a flexible evening target in Asia/Kolkata.
+- The scheduled instructions were strengthened into a cautious build-and-verify loop: inspect live repository state, complete one meaningful task, run available checks, update this log, and report only verified outcomes.
+- The task should avoid cosmetic daily commits. If execution is blocked, document the exact blocker and prepare the next safe action instead.
+- Notifications should focus on meaningful milestones, blockers requiring the user's decision, and safety/security issues rather than routine noise.
+- This automation does not guarantee continuous background execution, unlimited ChatGPT usage, local machine access, or deployment. Scheduled runs can be limited by plan quotas, tool availability and execution constraints.
+- GitHub Actions may provide repeatable cloud builds/tests for a public repository, but a workflow must be added and its run results inspected before claiming success. GitHub Pages hosts static websites; it does not host blockchain validators.
+- User involvement should be minimized, not eliminated: approval is still required for paid resources, account creation, public testnet/mainnet launch, handling real funds, legal decisions and other consequential actions.
+
 ## Definition of done for the first meaningful milestone
 
 - A pinned, compatible Cosmos SDK / CometBFT / Go version set is documented with official references.
