@@ -136,3 +136,16 @@ The 30-day target is an ambitious development sprint, not a promise of a product
 - Tests: none.
 - Blockers: exact compatible SDK / CometBFT / Go versions and available free build environment must be verified before scaffolding.
 - Next task: verify current official compatibility and select a pinned toolchain; then scaffold the smallest real Cosmos SDK chain application.
+
+### 2026-12-18 — Toolchain compatibility research
+
+- Work completed: checked the current Cosmos SDK supported-version table, Cosmos SDK v0.55.2 release notes and module manifest, CometBFT v0.40.1 release notes and module manifest, and the official Go release history.
+- Files added: `docs/TOOLCHAIN.md`.
+- Proposed first-build pins: Cosmos SDK v0.55.2, CometBFT v0.40.1, Go 1.26.12.
+- Rationale: SDK v0.55.2 declares Go 1.26.11 and CometBFT v0.40.0 in its module manifest; its release notes explicitly recommend CometBFT v0.40.1. The official supported-version table lists SDK 0.55.x and CometBFT 0.40.x. Go 1.26.12 is the current 1.26 patch release and satisfies the SDK's Go directive.
+- Commit: `412f9820b1d1f50b605d0ea6430d90aa26920f6b` (toolchain research document).
+- Tests/evidence: official release metadata and source manifests inspected; no INDcoin code exists yet, so no Go build or tests were run.
+- Status: toolchain candidate **PROPOSED — NOT YET BUILD-VERIFIED**. The SDK manifest/release-note CometBFT patch difference is documented and must be resolved by the app's actual module graph and CI.
+- Not verified: generated app compatibility, dependency resolution, compilation, tests, Ignite compatibility, local chain startup, transfers, fees or validator operation.
+- Blockers: no official-template scaffold has been generated; no CI workflow exists yet.
+- Next exact task: inspect the official Cosmos SDK v0.55.2 tutorial/example scaffold and create the smallest real application skeleton with pinned dependencies; then add GitHub Actions to compile and test it before marking any toolchain pin VERIFIED.
