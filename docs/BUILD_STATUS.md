@@ -1,0 +1,128 @@
+# INDcoin — Build Control & Progress Log
+
+Last updated: 2026-12-18
+Repository: https://github.com/rishavg445-beep/indcoin
+Default branch: main
+
+## Purpose
+
+This file is the durable handover record for every INDcoin development session, including scheduled ChatGPT runs. Read this file and the linked project documents before making changes. Update this file after every meaningful development session and commit the update to GitHub.
+
+This project aims to build a real, independently verifiable Cosmos SDK / CometBFT blockchain, not merely an ERC-20-style token or a mock demonstration.
+
+## Confirmed project decisions
+
+- Project name: INDcoin
+- Native coin ticker: IND
+- Base denomination: uind
+- Precision: 6 decimal places (1 IND = 1,000,000 uind)
+- Address prefix: ind
+- Local chain ID: indcoin-local-1
+- Future testnet chain ID: indcoin-testnet-1
+- Consensus: Proof of Stake
+- Framework: Cosmos SDK
+- Consensus engine: CometBFT
+- Implementation language: Go
+- Wallet frontend: React / TypeScript / CosmJS (later stage)
+- Development must prefer free/open-source tooling and free tiers where practical.
+- User is nontechnical and needs simple, honest progress reports.
+- Do not modify unrelated repositories.
+
+## Proposed transaction fee policy (not yet implemented or technically validated)
+
+Recommended starting policy:
+- 90% of collected transaction fees to validator/staking distribution.
+- 10% to a transparent community treasury.
+- Fees should be low, predictable, visible before signing, and denominated in uind.
+- No hidden charges or discretionary individual fee changes.
+- The precise Cosmos SDK fee collector, distribution module, community pool and validator reward mechanics must be checked against the selected SDK version. Do not assume a simple split is automatically supported; implement and test the intended behavior.
+- The exact minimum fee / gas-price policy remains to be designed and documented after measuring transaction gas.
+
+## Current verified state (2026-12-18)
+
+The following documentation files were previously created and verified in this repository:
+- README.md
+- docs/CHAIN_SPEC.md
+- docs/ROADMAP.md
+- SECURITY.md
+- .gitignore
+
+No runnable Cosmos SDK chain application has been scaffolded or built yet.
+No local network, validator set, wallet, explorer, public testnet or mainnet exists yet.
+No real IND coins exist or are available to the public.
+The project is at the documentation / planning stage.
+
+## Build stages and indicative 30-day sprint
+
+The 30-day target is an ambitious development sprint, not a promise of a production-ready mainnet. The likely achievable target depends on free-tier limits, build/test results, compatibility, and available execution environments.
+
+1. **Foundation and compatibility**
+   - Verify official Cosmos SDK, CometBFT, Go and scaffolding compatibility from authoritative current sources.
+   - Choose and pin a compatible version set.
+   - Decide whether official SDK scaffolding or Ignite is safer and better maintained for that version.
+   - Record source links and rationale.
+
+2. **Runnable chain application**
+   - Scaffold the actual Go application.
+   - Configure chain name, chain IDs, uind, six decimal display precision and ind address prefix.
+   - Add genesis / local development configuration.
+   - Add reproducible build instructions and CI.
+   - Compile and run tests; never mark complete without evidence.
+
+3. **Local network and transaction tests**
+   - Start a local single-node development network using documented commands or automated CI.
+   - Create test accounts and fund them only with clearly labelled local test genesis allocations.
+   - Test signed transfers, insufficient balances, invalid signatures, fees, and chain restart.
+   - Verify the proposed 90/10 fee policy or revise it based on actual module behavior and test evidence.
+
+4. **Wallet**
+   - Build a simple responsive wallet frontend.
+   - Create/import wallet securely; never transmit or log mnemonic/private keys.
+   - Show balances, receive address/QR, send form, fee estimate and transaction status.
+   - Connect only to a clearly labelled local/test network initially.
+
+5. **Explorer and public testnet preparation**
+   - Add public read-only block/transaction/account views.
+   - Prepare testnet genesis, validator instructions, monitoring and backups.
+   - Ensure at least multiple independent operators can participate before calling it decentralized.
+
+6. **Testnet, security and launch readiness**
+   - Run public testnet only when infrastructure and safeguards exist.
+   - Test upgrades, outages, state recovery, spam resistance and validator failures.
+   - Arrange independent security review and Indian legal/regulatory review before commercial launch.
+   - Mainnet is a separate go/no-go decision. Do not promise it will be ready within 30 days.
+
+## Rules for every scheduled development run
+
+1. Read this file, README.md, docs/CHAIN_SPEC.md, docs/ROADMAP.md and SECURITY.md first.
+2. Inspect the current GitHub repository state; do not rely only on old conversation context.
+3. Check official documentation/release notes when versions, commands or security-sensitive behavior may have changed.
+4. Choose one small, concrete next development task that fits the available tools and time.
+5. Make actual repository changes when possible. Prefer small, reviewable commits.
+6. Run available tests/builds. If a test cannot be run, say so clearly and do not claim it passed.
+7. Update the Session log below with date, work completed, files changed, commit SHA, tests/evidence, blockers, and the next exact task.
+8. Commit the updated log in the same session as the code change where practical.
+9. Never overwrite user work: fetch the latest file before updating; preserve existing content and current blob SHA.
+10. Never put secrets, private keys, mnemonics, credentials or API tokens in GitHub.
+11. Never use paid services or create costs. If a free tier is insufficient, stop and explain alternatives.
+12. Never claim the chain is live, decentralized, secure, exchange-listed or usable with real money unless that is independently demonstrated.
+13. If GitHub or other required tools are unavailable in a scheduled run, do not pretend to have edited files. Report the blocker and leave the repository unchanged.
+14. If user approval, a new account, paid resource, legal decision or irreversible action is required, stop and ask.
+
+## Definition of done for the first meaningful milestone
+
+- A pinned, compatible Cosmos SDK / CometBFT / Go version set is documented with official references.
+- The repository contains an actual Go chain application (not just docs or pseudocode).
+- Automated build/test workflow is present.
+- The application compiles successfully in a reproducible environment.
+- A local development chain can start and process a signed IND transfer.
+- The sender balance, receiver balance, fee deduction and fee distribution are verified by tests.
+
+## Session log
+
+### 2026-12-18 — Project execution plan created
+- Work completed: created this durable build-control file and defined the staged development process.
+- Code changes: none; no blockchain application has been scaffolded yet.
+- Tests: none.
+- Blockers: exact compatible SDK / CometBFT / Go versions and available free build environment must be verified before scaffolding.
+- Next task: verify current official compatibility and select a pinned toolchain; then scaffold the smallest real Cosmos SDK chain application.
