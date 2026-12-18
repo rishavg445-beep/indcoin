@@ -1,0 +1,21 @@
+# Go
+/bin/
+/dist/
+/build/
+*.test
+*.out
+coverage.*
+
+# Local chain data and secrets
+.data/
+data/
+wallets/
+*.key
+*.seed
+*.mnemonic
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
