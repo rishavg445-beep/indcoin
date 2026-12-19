@@ -1,6 +1,6 @@
 # INDcoin toolchain compatibility decision
 
-Last checked: 2026-12-18
+Last checked: 2026-12-19
 
 ## Proposed first-build toolchain
 
@@ -9,6 +9,14 @@ Last checked: 2026-12-18
 | Cosmos SDK | v0.55.2 | Latest stable core SDK release found on 2026-12-18. Its release notes identify an important security fix and recommend upgrading. |
 | CometBFT | v0.40.1 | The SDK v0.55.2 module manifest requires CometBFT v0.40.0, while the SDK release notes explicitly say chains should also bump to v0.40.1. The official supported-version table lists the 0.40.x line. Use v0.40.1 as the proposed patch-level pin. |
 | Go | 1.26.12 | SDK v0.55.2 declares `go 1.26.11` in its go.mod, so 1.26.12 satisfies that minimum within the same Go minor line. Go's official release history lists 1.26.12 as released 2026-12-08. Go 1.27.5 is newer, but it is not selected until the actual app scaffold is compiled against it. |
+
+## Additional compatibility evidence checked on 2026-12-19
+
+The official `cosmos/evm` v0.8.0 release notes identify a real Cosmos project release using Cosmos SDK v0.55.2, CometBFT v0.40.1 and minimum Go 1.26.12 together. Its release notes also record a dependency update explicitly bumping the SDK to v0.55.2 and CometBFT to v0.40.1. This independently corroborates that the proposed three-version combination is used by at least one upstream Cosmos application.
+
+This is ecosystem-level compatibility evidence only. Cosmos EVM is a separate, much larger application with its own dependency graph and patches. It does **not** prove that an INDcoin scaffold compiles, nor does it resolve every transitive dependency or establish that INDcoin should import Cosmos EVM.
+
+Source: https://github.com/cosmos/evm/releases/tag/v0.8.0 (release notes, released 2026-12-15; inspected 2026-12-19).
 
 ## Decision status
 
