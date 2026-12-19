@@ -149,3 +149,16 @@ The 30-day target is an ambitious development sprint, not a promise of a product
 - Not verified: generated app compatibility, dependency resolution, compilation, tests, Ignite compatibility, local chain startup, transfers, fees or validator operation.
 - Blockers: no official-template scaffold has been generated; no CI workflow exists yet.
 - Next exact task: inspect the official Cosmos SDK v0.55.2 tutorial/example scaffold and create the smallest real application skeleton with pinned dependencies; then add GitHub Actions to compile and test it before marking any toolchain pin VERIFIED.
+
+
+### 2026-12-19 — Independent toolchain compatibility cross-check
+
+- Work completed: inspected the official `cosmos/evm` v0.8.0 release notes. That release explicitly pairs Cosmos SDK v0.55.2, CometBFT v0.40.1 and minimum Go 1.26.12, corroborating the proposed version combination in a real upstream Cosmos application.
+- Files changed: `docs/TOOLCHAIN.md` (added dated cross-project evidence and clarified its limits); `docs/BUILD_STATUS.md` (this entry).
+- Commit: toolchain evidence commit 0e40dbadde09c8f640f5fbbce9246bf420b63d82; progress-log commit to follow.
+- Checks/evidence: official release page inspected at https://github.com/cosmos/evm/releases/tag/v0.8.0. The release notes also record a dependency bump to SDK v0.55.2 and CometBFT v0.40.1.
+- Test commands/results: none. No INDcoin Go module or application exists, so no `go mod graph`, `go mod verify`, `go test ./...` or `go build ./...` was run.
+- Status: proposed version set has stronger upstream compatibility evidence, but remains **IN PROGRESS — NOT BUILD-VERIFIED** for INDcoin.
+- Not verified: exact INDcoin dependency graph, application scaffold, compilation, tests, local node startup, account prefix/denom configuration, transfers, fee distribution or validator operation.
+- Blocker: the available GitHub connector can read/write repository files but cannot generate and execute a full Go scaffold in a local shell. A safe next unit is to add an official-template-derived application and a CI workflow only after the exact v0.55.2 app structure and dependencies are established; do not use Cosmos EVM as a template by copying its large app wholesale.
+- Next exact task: inspect the tagged Cosmos SDK v0.55.2 app wiring and official app-construction tutorial, identify the smallest supported app layout and its module/dependency requirements, then create a minimal INDcoin application plus CI that proves dependency resolution, build and tests.
