@@ -162,3 +162,16 @@ The 30-day target is an ambitious development sprint, not a promise of a product
 - Not verified: exact INDcoin dependency graph, application scaffold, compilation, tests, local node startup, account prefix/denom configuration, transfers, fee distribution or validator operation.
 - Blocker: the available GitHub connector can read/write repository files but cannot generate and execute a full Go scaffold in a local shell. A safe next unit is to add an official-template-derived application and a CI workflow only after the exact v0.55.2 app structure and dependencies are established; do not use Cosmos EVM as a template by copying its large app wholesale.
 - Next exact task: inspect the tagged Cosmos SDK v0.55.2 app wiring and official app-construction tutorial, identify the smallest supported app layout and its module/dependency requirements, then create a minimal INDcoin application plus CI that proves dependency resolution, build and tests.
+
+
+### 2026-12-20 — Version-matched application structure reviewed
+
+- Work completed: inspected the official Cosmos SDK v0.55.2 Git tree and the tagged SimApp application wiring, genesis, daemon command, module manifest and usage notes. Confirmed SimApp is a separate testing/educational module, not a ready-to-copy small INDcoin starter.
+- Files added: `docs/SCAFFOLD_DECISION.md`, recording the safe implementation approach, initial file layout, chain identity requirements and build gates.
+- Commit: scaffold decision document `774d4b8550d4c94442c681e249bd581cc3600377`.
+- Evidence: official tagged sources linked in `docs/SCAFFOLD_DECISION.md`; the v0.55.2 SimApp manifest declares Go 1.26.11 and CometBFT v0.40.0, while the SDK release notes recommend v0.40.1 for chains.
+- Tests/commands: none. No Go source was generated, and no `gofmt`, `go mod verify`, `go test ./...` or `go build ./...` was run.
+- Status: application scaffold **NOT STARTED**; toolchain **IN PROGRESS — not build-verified**; scaffold approach **VERIFIED as a documented design decision only**, not as executable code.
+- Not verified: exact minimal dependency graph, keeper wiring compilation, chain prefix/denom behavior, CI execution, local node startup, transfers, fee distribution or validators.
+- Blocker: this run can inspect and commit repository text through the GitHub connector, but has no repository-local Go shell to generate/format/compile the app. Creating an untested handwritten SDK app would risk committing an invalid skeleton.
+- Next exact task: establish a reproducible Go execution path for this repository (prefer a GitHub Actions workflow once the minimal source/module exists, or use a supported Go-capable GitHub workspace); then implement the smallest root Go module and daemon against the tagged v0.55.2 APIs and let CI resolve the CometBFT patch version.
