@@ -44,3 +44,17 @@ This is a defensible starting set for the first scaffold, not proof that an INDc
 ## Next verification
 
 Generate the smallest genuine Cosmos SDK application from the official v0.55.2-compatible example/template, add exact Go/SDK/CometBFT pins, and run `go version`, `go mod graph`, `go mod verify`, `go test ./...` and `go build ./...` in GitHub Actions. Only then promote the pins from PROPOSED to VERIFIED.
+
+
+## Ignite scaffold generator assessment — 2026-12-21
+
+Official Ignite documentation maps the v30.x.y CLI line to Cosmos SDK v0.55.x. Ignite v30.0.0 release notes say its generated chain template uses Cosmos SDK v0.55.0 and CometBFT v0.40.0, with Cosmos-specific commands under `ignite cosmos`. This is compatible at the SDK minor-family level with the proposed v0.55.2 target, but the generated template must be upgraded from its v0.55.0 baseline and verified.
+
+Ignite is therefore the leading scaffold candidate, not yet a frozen toolchain dependency. The exact v30 patch release must be selected from official releases before invoking it. Do not use an unpinned installer or assume the generated project is already on SDK v0.55.2.
+
+Sources:
+- https://github.com/ignite/cli (official compatibility table)
+- https://github.com/ignite/cli/releases/tag/v30.0.0
+- https://docs.ignite.com/migration/v30.0.0
+
+No generator was executed in this session. No source code, Go module or CI workflow was created; no build or tests were run.
