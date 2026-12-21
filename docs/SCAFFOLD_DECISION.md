@@ -52,3 +52,20 @@ The exact package names, constructor signatures, module list and dependency vers
 ## Current status
 
 **IN PROGRESS — scaffold not created or compiled.** This is a documented implementation decision, not a runnable application. The available GitHub connector can create/update repository files, but this run did not have a repository-local Go execution environment; therefore no generated scaffold, dependency resolution, formatting, compilation or tests can be claimed.
+
+
+## Ignite CLI compatibility review — 2026-12-21
+
+The official Ignite compatibility table maps Ignite CLI v30.x.y to Cosmos SDK v0.55.x. The v30.0.0 release notes state that its Cosmos SDK scaffold was upgraded to SDK v0.55.0 and CometBFT v0.40.0, and that Cosmos SDK commands now live under the `ignite cosmos` namespace. This makes Ignite v30 a viable scaffold generator for the selected SDK family, unlike older Ignite generations.
+
+Important limitation: the Ignite v30 template baseline is SDK v0.55.0, not the proposed v0.55.2. A generated project must therefore be reviewed and explicitly upgraded to SDK v0.55.2, then have its CometBFT dependency graph resolved and tested. The compatibility table establishes family support; it does not prove the exact INDcoin output builds.
+
+Proposed generator direction: use an exact pinned Ignite CLI v30 stable patch release (not an unpinned latest installer), scaffold into a temporary directory first, inspect the generated diff, then bring the reviewed source into this repository. Do not run a generator directly over existing files.
+
+Official references:
+- Ignite compatibility table: https://github.com/ignite/cli (Cosmos SDK compatibility section)
+- Ignite v30.0.0 release notes: https://github.com/ignite/cli/releases/tag/v30.0.0
+- Ignite v30 command migration: https://docs.ignite.com/migration/v30.0.0
+- Current scaffold command reference: https://docs.ignite.com/nightly/cli-commands/cli-commands
+
+Status: **VERIFIED as upstream compatibility evidence only**. Exact Ignite patch pin, generated output, SDK patch upgrade, Go module resolution, compilation and tests remain **NOT VERIFIED**.
