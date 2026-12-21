@@ -175,3 +175,16 @@ The 30-day target is an ambitious development sprint, not a promise of a product
 - Not verified: exact minimal dependency graph, keeper wiring compilation, chain prefix/denom behavior, CI execution, local node startup, transfers, fee distribution or validators.
 - Blocker: this run can inspect and commit repository text through the GitHub connector, but has no repository-local Go shell to generate/format/compile the app. Creating an untested handwritten SDK app would risk committing an invalid skeleton.
 - Next exact task: establish a reproducible Go execution path for this repository (prefer a GitHub Actions workflow once the minimal source/module exists, or use a supported Go-capable GitHub workspace); then implement the smallest root Go module and daemon against the tagged v0.55.2 APIs and let CI resolve the CometBFT patch version.
+
+
+### 2026-12-21 — Ignite v30 scaffold path identified
+
+- Work completed: checked official Ignite CLI compatibility documentation, v30.0.0 release notes and command migration guide. Confirmed Ignite v30.x.y targets Cosmos SDK v0.55.x; its v30.0.0 scaffold baseline is SDK v0.55.0 / CometBFT v0.40.0 and Cosmos commands use the `ignite cosmos` namespace.
+- Files changed: `docs/SCAFFOLD_DECISION.md`, `docs/TOOLCHAIN.md`, and this progress log.
+- Commits: scaffold decision `59d37391e1c9e1b0d9abd1bd9c5ab670f8d85867`; toolchain assessment `641c6f6883b0256d56aa8b27c2138881d5950176`; progress-log commit pending.
+- Checks/evidence: official compatibility table and release/migration documentation inspected: https://github.com/ignite/cli ; https://github.com/ignite/cli/releases/tag/v30.0.0 ; https://docs.ignite.com/migration/v30.0.0 .
+- Test commands/results: none. Ignite was not executed; no Go source or module exists; no formatting, dependency resolution, compilation or tests were run.
+- Status: scaffold generator direction **VERIFIED as upstream compatibility evidence only**; exact Ignite patch pin **NOT STARTED**; application scaffold **NOT STARTED**; build/CI **NOT STARTED**; toolchain remains **IN PROGRESS — not build-verified**.
+- Important caveat: Ignite v30's template starts from SDK v0.55.0, so the generated code must be reviewed and upgraded to SDK v0.55.2 before being accepted. Family compatibility does not prove this exact chain builds.
+- Blocker: the current GitHub connector can edit repository text but does not provide a shell in which to execute Ignite/Go, inspect generated files locally, or run tests. No Actions workflow exists yet. Do not commit guessed generated source.
+- Next exact task: identify the exact latest stable Ignite v30 patch release and its installation/checksum instructions from official release assets; then use a disposable GitHub Actions job or another available Go-capable runner to generate the chain in a temporary directory, inspect the output, upgrade SDK to v0.55.2, and only then commit reviewed source plus CI.
