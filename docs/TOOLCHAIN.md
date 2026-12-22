@@ -58,3 +58,18 @@ Sources:
 - https://docs.ignite.com/migration/v30.0.0
 
 No generator was executed in this session. No source code, Go module or CI workflow was created; no build or tests were run.
+
+
+## Ignite release availability correction — 2026-12-22
+
+A fresh check of the official Ignite GitHub Releases API and release page found no release tagged `v30.0.0` (the API lookup returned 404). The latest numbered v30 release currently visible is `v30.0.0-rc.2`, and the repository also publishes a moving `nightly` prerelease. The v30 compatibility-family documentation remains valid, but it is not evidence that a stable Ignite v30.0.0 binary exists.
+
+Decision: **do not pin or install Ignite v30.0.0**. Do not use the RC or nightly build for the INDcoin baseline without a separate explicit risk decision. The generator choice is therefore **BLOCKED pending a stable, immutable v30.x.y release and verifiable release assets/checksums**, or a verified official-SDK-only scaffold route. No scaffold command was executed.
+
+Sources checked 2026-12-22:
+- https://github.com/ignite/cli/releases (release listing; v30.0.0-rc.2 shown as latest numbered v30 release)
+- https://api.github.com/repos/ignite/cli/releases/tags/v30.0.0 (404 — no matching published release)
+- https://api.github.com/repos/ignite/cli/releases/tags/v30.0.0-rc.2 (release metadata and assets)
+- https://github.com/ignite/cli (v30.x.y to Cosmos SDK v0.55.x compatibility table)
+
+This corrects the earlier shorthand references to a stable v30.0.0 release. The Ignite v30 compatibility-family claim is retained; stable patch availability is not assumed.
