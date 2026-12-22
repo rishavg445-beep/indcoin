@@ -69,3 +69,15 @@ Official references:
 - Current scaffold command reference: https://docs.ignite.com/nightly/cli-commands/cli-commands
 
 Status: **VERIFIED as upstream compatibility evidence only**. Exact Ignite patch pin, generated output, SDK patch upgrade, Go module resolution, compilation and tests remain **NOT VERIFIED**.
+
+
+## Release pin correction — 2026-12-22
+
+The previous section referred to Ignite v30.0.0 as though it were a published stable release. A fresh official release lookup found no `v30.0.0` release (GitHub Releases API returned 404); the latest numbered v30 release listed is `v30.0.0-rc.2`, with a separate moving nightly prerelease. The v30.x.y compatibility mapping to Cosmos SDK v0.55.x remains documented upstream, but an RC/nightly binary is not accepted as INDcoin's pinned build generator.
+
+Updated status: Ignite generator selection **BLOCKED** until a stable immutable v30.x.y release and its published assets/checksums can be verified. No Ignite binary was downloaded or run. The alternative is to implement from the official Cosmos SDK v0.55.2 tagged application APIs and validate entirely in GitHub Actions, but this requires carefully sourced complete module wiring before code is committed.
+
+Sources checked 2026-12-22:
+- https://github.com/ignite/cli/releases
+- https://api.github.com/repos/ignite/cli/releases/tags/v30.0.0 (404)
+- https://api.github.com/repos/ignite/cli/releases/tags/v30.0.0-rc.2
