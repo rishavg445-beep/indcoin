@@ -1,0 +1,72 @@
+name: INDcoin SDK dependency probe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sdk-dependency-probe.yml"
+      - "docs/TOOLCHAIN.md"
+      - "docs/BUILD_STATUS.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-probe:
+    name: Resolve and compile SDK dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up pinned Go toolchain
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.26.12"
+          check-latest: false
+          cache: false
+
+      - name: Record toolchain
+        run: |
+          go version
+          go env GOVERSION GOTOOLCHAIN GOPROXY
+
+      - name: Resolve exact Cosmos SDK and CometBFT versions in a disposable module
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe_dir="$(mktemp -d)"
+          trap 'rm -rf "$probe_dir"' EXIT
+          cd "$probe_dir"
+
+          cat > go.mod <<'EOF'
+          module indcoin-toolchain-probe
+
+          go 1.26.11
+
+          require (
+            github.com/cometbft/cometbft v0.40.1
+            github.com/cosmos/cosmos-sdk v0.55.2
+          )
+          EOF
+
+          cat > main.go <<'EOF'
+          package main
+
+          import (
+            _ "github.com/cometbft/cometbft/abci/types"
+            _ "github.com/cosmos/cosmos-sdk/types"
+          )
+
+          func main() {}
+          EOF
+
+          go mod tidy
+          go mod verify
+          echo "### Resolved module versions" >> "$GITHUB_STEP_SUMMARY"
+          go list -m github.com/cosmos/cosmos-sdk github.com/cometbft/cometbft | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "### Compile and test dependency probe" >> "$GITHUB_STEP_SUMMARY"
+          go test ./...
+          go build ./...
