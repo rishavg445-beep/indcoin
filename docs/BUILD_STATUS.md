@@ -230,3 +230,17 @@ The 30-day target is an ambitious development sprint, not a promise of a product
 - Not verified: the Actions job has not yet returned a conclusion; module resolution, package compilation, tests and build are pending. This probe is only a dependency/API compilation check, not a Cosmos SDK application build and not a chain runtime test.
 - Blockers: no Go application exists yet. The Ignite stable-release/tag issue remains unresolved; the RC is not accepted as the project's pinned generator.
 - Next exact task: inspect Actions run 51597000381 and its job logs/steps. If it passes, proceed with a separate disposable Ignite v30.0.0-rc.2 template experiment, recording the RC caveat and reviewing generated source before any app code is committed. If it fails, diagnose and correct the probe before scaffolding.
+
+
+### 2026-12-24 — Dependency probe passed; CI trigger scope tightened
+
+- Verified Actions run 51597000381 completed with conclusion SUCCESS: https://github.com/rishavg445-beep/indcoin/actions/runs/51597000381 .
+- Verified job steps all succeeded: checkout, setup-go, toolchain record, dependency resolution, module verification, go test and go build.
+- Exact log evidence: Go 1.26.12 linux/amd64 was installed; go mod verify printed "all modules verified"; go list -m resolved github.com/cosmos/cosmos-sdk v0.55.2 and github.com/cometbft/cometbft v0.40.1; go test ./... completed with the temporary probe package reporting no test files; go build ./... completed successfully. The workflow job conclusion is SUCCESS.
+- A second identical run (51597121019), caused by the initial progress-log path filter, also completed SUCCESS. To prevent progress-log-only commits from triggering repeated dependency probes, workflow commit 3f75700d6811a27d5f90d7fdf43ffc0be4b9a84d removed docs/BUILD_STATUS.md from the push path filter. The workflow now runs for its own changes and TOOLCHAIN.md changes, plus manual dispatch. Its updated workflow file was fetched and verified.
+- Files changed during this unit: .github/workflows/sdk-dependency-probe.yml; docs/BUILD_STATUS.md.
+- Commits: workflow creation 2e708e837e822350eede84c023b2e427a8c0892a; trigger-scope correction 3f75700d6811a27d5f90d7fdf43ffc0be4b9a84d; this progress-log update is committed separately.
+- What this proves: the selected Go version can resolve, verify and compile representative packages from the exact Cosmos SDK v0.55.2 and CometBFT v0.40.1 module pair in a clean temporary module.
+- What this does not prove: no INDcoin application source exists; no application wiring, daemon binary, genesis configuration, ind address prefix, uind denomination, local node, signed transfer, fee distribution, staking, validator or network behavior was built or tested. The probe has no application-specific unit tests.
+- Status: candidate Go/SDK/CometBFT dependency set **VERIFIED FOR THE PROBE ONLY**; reusable dependency CI **VERIFIED**; INDcoin application scaffold **NOT STARTED**; local chain/transactions/90-10 fee policy/validators **NOT STARTED**; wallet/explorer/public testnet/mainnet **NOT STARTED**.
+- Next exact task: use the now-proven Go runner to execute the Ignite v30.0.0-rc.2 generator in a disposable workspace, record its exact generated module versions and source tree, then test whether the generated app can be upgraded to SDK v0.55.2 / CometBFT v0.40.1. Keep all RC output temporary until reviewed and built; do not commit it automatically.
