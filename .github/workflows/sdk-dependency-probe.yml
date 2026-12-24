@@ -6,7 +6,6 @@ on:
     paths:
       - ".github/workflows/sdk-dependency-probe.yml"
       - "docs/TOOLCHAIN.md"
-      - "docs/BUILD_STATUS.md"
   workflow_dispatch:
 
 permissions:
