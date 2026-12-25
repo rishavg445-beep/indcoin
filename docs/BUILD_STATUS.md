@@ -1,6 +1,6 @@
 # INDcoin — Build Control & Progress Log
 
-Last updated: 2026-12-22
+Last updated: 2026-12-25
 Repository: https://github.com/rishavg445-beep/indcoin
 Default branch: main
 
@@ -244,3 +244,17 @@ The 30-day target is an ambitious development sprint, not a promise of a product
 - What this does not prove: no INDcoin application source exists; no application wiring, daemon binary, genesis configuration, ind address prefix, uind denomination, local node, signed transfer, fee distribution, staking, validator or network behavior was built or tested. The probe has no application-specific unit tests.
 - Status: candidate Go/SDK/CometBFT dependency set **VERIFIED FOR THE PROBE ONLY**; reusable dependency CI **VERIFIED**; INDcoin application scaffold **NOT STARTED**; local chain/transactions/90-10 fee policy/validators **NOT STARTED**; wallet/explorer/public testnet/mainnet **NOT STARTED**.
 - Next exact task: use the now-proven Go runner to execute the Ignite v30.0.0-rc.2 generator in a disposable workspace, record its exact generated module versions and source tree, then test whether the generated app can be upgraded to SDK v0.55.2 / CometBFT v0.40.1. Keep all RC output temporary until reviewed and built; do not commit it automatically.
+
+
+### 2026-12-25 — Disposable Ignite scaffold CI experiment added
+
+- Work completed: added a non-deploying GitHub Actions workflow that checks out the exact official Ignite `v30.0.0-rc.2` source tag, builds it from source using the documented `make install` route, generates a temporary minimal Cosmos SDK chain with the IND prefix and uind default denomination, upgrades the temporary module to Cosmos SDK v0.55.2 / CometBFT v0.40.1, and runs formatting, module verification, tests and compilation. Generated source is not committed to the repository; the workflow attempts to retain it as a short-lived Actions artifact for review.
+- Files changed: `.github/workflows/ignite-scaffold-probe.yml`.
+- Workflow commit: `685a7d3cb2726fe69277a122b92613a0cfd67a2a`.
+- Official sources checked 2026-12-25: Ignite v30.0.0-rc.2 release notes identify its template baseline as SDK v0.55.0 / CometBFT v0.40.0; official Ignite install docs describe building from source with `make install`; current v30 CLI docs document `ignite cosmos scaffold chain`, `--path`, `--address-prefix`, `--default-denom`, `--minimal`, and `--skip-git`. Sources: https://github.com/ignite/cli/releases/tag/v30.0.0-rc.2 ; https://docs.ignite.com/guide/install/ ; https://docs.ignite.com/nightly/cli-commands/cli-commands .
+- Checks/evidence: workflow file fetched from GitHub after commit and its contents inspected. GitHub Actions run #1 was created on 2026-12-25 (run ID `51794427497`) and was QUEUED at the time of this update: https://github.com/rishavg445-beep/indcoin/actions/runs/51794427497 .
+- Test commands/results: no local commands were run in this session. The workflow's generator build, scaffold command, dependency upgrade, `go mod tidy`, `go mod verify`, `gofmt`, `go test ./...` and `go build ./...` have NOT YET been observed to complete; run conclusion is pending.
+- Status: dependency-only SDK/CometBFT probe **VERIFIED FOR THAT TEMPORARY PROBE ONLY**; disposable Ignite scaffold workflow **CREATED — RUN QUEUED**; Ignite RC **EXPERIMENTAL ONLY, NOT ACCEPTED AS A STABLE PROJECT PIN**; actual INDcoin application **NOT STARTED**; local chain, transfers, fee distribution, validators, wallet, explorer and public testnet **NOT STARTED**.
+- Not verified: successful Ignite source build, generated source layout, generated dependency versions, upgrade to SDK v0.55.2 / CometBFT v0.40.1, formatting, module integrity, application tests, application compilation, chain ID runtime configuration, local node startup, signed transfers, 90/10 fee allocation or validator behavior. Artifact availability is also pending the workflow result.
+- Blockers/risks: Ignite v30.0.0-rc.2 is a release candidate. The template may need compatibility fixes when upgraded from its v0.55.0 baseline. The job is isolated in a disposable runner and has read-only repository permissions; no generated source is pushed and no network is deployed.
+- Next exact task: inspect Actions run `51794427497`, its job steps and logs. If successful, download/review the short-lived generated-source artifact and determine the minimal reviewed source set to bring into INDcoin. If it fails, fix only the evidenced failure or abandon the RC route; do not mark the application or toolchain verified from a template probe alone.
