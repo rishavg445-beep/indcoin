@@ -1,0 +1,88 @@
+name: INDcoin disposable Ignite scaffold probe
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ignite-scaffold-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  disposable-scaffold:
+    name: Build pinned Ignite RC and test generated chain
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out INDcoin repository
+        uses: actions/checkout@v6
+
+      - name: Set up pinned Go toolchain
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.26.12"
+          check-latest: false
+          cache: false
+
+      - name: Build Ignite from the exact release-candidate source tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch v30.0.0-rc.2 https://github.com/ignite/cli.git "$RUNNER_TEMP/ignite-src"
+          cd "$RUNNER_TEMP/ignite-src"
+          echo "Ignite source commit: $(git rev-parse HEAD)" | tee "$GITHUB_STEP_SUMMARY"
+          make install
+          echo "$HOME/go/bin" >> "$GITHUB_PATH"
+          "$HOME/go/bin/ignite" version
+
+      - name: Generate disposable minimal INDcoin-shaped app
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe="$RUNNER_TEMP/indcoin-scaffold-probe"
+          mkdir -p "$probe"
+          "$HOME/go/bin/ignite" cosmos scaffold chain github.com/rishavg445-beep/indcoin-probe \
+            --path "$probe/app" \
+            --address-prefix ind \
+            --default-denom uind \
+            --minimal \
+            --skip-git
+          test -f "$probe/app/go.mod"
+          echo "Generated files:" | tee "$GITHUB_STEP_SUMMARY"
+          find "$probe/app" -maxdepth 2 -type f | sort | tee -a "$GITHUB_STEP_SUMMARY"
+          cp -R "$probe/app" "$RUNNER_TEMP/indcoin-generated-app"
+
+      - name: Inspect and upgrade generated dependency pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/indcoin-generated-app"
+          echo "### Generated go.mod before upgrade" >> "$GITHUB_STEP_SUMMARY"
+          cat go.mod | tee -a "$GITHUB_STEP_SUMMARY"
+          go get github.com/cosmos/cosmos-sdk@v0.55.2 github.com/cometbft/cometbft@v0.40.1
+          go mod tidy
+          go mod verify
+          echo "### Resolved SDK and CometBFT versions after upgrade" >> "$GITHUB_STEP_SUMMARY"
+          go list -m github.com/cosmos/cosmos-sdk github.com/cometbft/cometbft | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Format, test and compile the generated application
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/indcoin-generated-app"
+          find . -type f -name '*.go' -not -path './vendor/*' -print0 | xargs -0 -r gofmt -w
+          test -z "$(gofmt -l $(find . -type f -name '*.go' -not -path './vendor/*'))"
+          go test ./...
+          go build ./...
+
+      - name: Preserve disposable source and toolchain report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: indcoin-disposable-scaffold-probe
+          path: |
+            ${{ runner.temp }}/indcoin-generated-app
+          if-no-files-found: warn
+          retention-days: 7
