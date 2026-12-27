@@ -43,16 +43,31 @@ jobs:
           set -euo pipefail
           probe="$RUNNER_TEMP/indcoin-scaffold-probe"
           mkdir -p "$probe"
+          set +e
           "$HOME/go/bin/ignite" cosmos scaffold chain github.com/rishavg445-beep/indcoin-probe \
             --path "$probe/app" \
             --address-prefix ind \
             --default-denom uind \
             --minimal \
             --skip-git
-          test -f "$probe/app/go.mod"
-          echo "Generated files:" | tee "$GITHUB_STEP_SUMMARY"
-          find "$probe/app" -maxdepth 2 -type f | sort | tee -a "$GITHUB_STEP_SUMMARY"
-          cp -R "$probe/app" "$RUNNER_TEMP/indcoin-generated-app"
+          scaffold_status=$?
+          set -e
+
+          # Preserve partial scaffold output even when Ignite's post-scaffold
+          # dependency resolution fails. The artifact is diagnostic only.
+          mkdir -p "$RUNNER_TEMP/indcoin-generated-app"
+          if [[ -d "$probe/app" ]]; then
+            find "$probe/app" -maxdepth 3 -type f | sort | tee "$GITHUB_STEP_SUMMARY"
+            cp -R "$probe/app/." "$RUNNER_TEMP/indcoin-generated-app/"
+          else
+            echo "Ignite did not create the requested app directory." | tee "$GITHUB_STEP_SUMMARY"
+          fi
+          if [[ -f "$RUNNER_TEMP/indcoin-generated-app/go.mod" ]]; then
+            echo "Partial scaffold preserved; go.mod exists." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No go.mod was produced; artifact may contain only partial files." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$scaffold_status"
 
       - name: Inspect and upgrade generated dependency pins
         shell: bash
