@@ -280,3 +280,29 @@ The 30-day target is an ambitious development sprint, not a promise of a product
 - What was not verified: generated app source, generated dependency versions, upgrade to SDK v0.55.2 / CometBFT v0.40.1, gofmt, go mod verify for the generated app, app tests/build, runtime chain IDs, prefix/denom behavior, signed transfers, staking or fee split.
 - Blocker: Ignite's source build succeeded, but its own Go dependency resolution failed in the scaffold workflow due to a missing quic-go test-only package at the version selected by Go. There is no artifact to inspect. Do not report the prior progress message's “3/8 setup steps” as scaffold progress; the actual scaffold command failed before running.
 - Next exact task: inspect Ignite v30.0.0-rc.2's pinned `go.mod` and libp2p/quic dependency versions, identify the narrowest upstream-compatible pin or build flag that avoids the missing test-only import, and rerun the disposable probe. Do not add speculative `replace` directives or unverified dependency pins to INDcoin. If the conflict is intrinsic to the RC's source build, abandon the RC generator and derive the app from version-matched Cosmos SDK v0.55.2 source instead.
+
+### 2026-12-27 — Preserve partial Ignite scaffold output for diagnosis
+
+- Work completed: re-inspected the five required project documents, live default-branch tree, latest commits, the Ignite probe workflow, and the full failed Actions job log. Rechecked current official Cosmos SDK v0.55.2 release/upgrade guidance, Ignite v30 RC release notes, and current Cosmos SDK application documentation.
+- New detail from the full log: the failure is not isolated to a single QUIC package. During the scaffold command's dependency resolution, Go also reports that github.com/nunnatsa/ginkgolinter@v0.25.0 does not contain github.com/nunnatsa/ginkgolinter/types, alongside the missing github.com/quic-go/quic-go/integrationtests/tools/proxy package selected from quic-go v0.67.0. The failing step did not leave an artifact, because the shell exited immediately on the Ignite command before copying the partially generated directory.
+- Safe workflow correction: changed the disposable scaffold step to capture the Ignite command's exit status, copy any files produced (including a partial go.mod) to the artifact directory, record whether a go.mod exists, and then return the original failure code. The job remains non-deploying and read-only; no generated code is pushed to the repository. The artifact upload step still runs with if: always().
+- Files changed: .github/workflows/ignite-scaffold-probe.yml.
+- Commit: 9bb8da8132d3a04a4788a40b704e6ef73860a0b3.
+- Post-commit check: fetched the workflow again from the default branch; current blob SHA 24b031a3d1892911611ebc17944c1861cf740bfc; verified the diagnostic-copy logic is present.
+- CI status: the new push-triggered run has been requested by the workflow-file commit; its run ID and result must be read before any success claim. No new scaffold/build/test result is claimed in this log entry.
+- Existing evidence remains limited: Actions run 51597000381 verified the isolated SDK v0.55.2 / CometBFT v0.40.1 dependency probe. Actions run 51794427497 verified the Ignite RC source build/install but failed during scaffold command dependency resolution. Neither run compiled an INDcoin app.
+- Official sources checked 2026-12-27:
+  - Cosmos SDK v0.55.2 release notes: https://github.com/cosmos/cosmos-sdk/releases/tag/v0.55.2 (the SDK release states its module uses CometBFT v0.40.0 and advises chains to bump to v0.40.1).
+  - Cosmos SDK v0.55 upgrade reference: https://github.com/cosmos/cosmos-sdk/blob/main/UPGRADING.md (describes breaking changes and app-side wiring requirements).
+  - Ignite v30.0.0-rc.2 release notes: https://github.com/ignite/cli/releases/tag/v30.0.0-rc.2 (release candidate template baseline is SDK v0.55.0 / CometBFT v0.40.0).
+  - Cosmos SDK v0.55 documentation/tutorial overview: https://docs.cosmos.network/sdk/latest/tutorials/example/00-overview (describes the official quickstart and incremental module/app wiring path).
+- Tests/commands: no local Go or Ignite command was executed in this session. The prior Actions run's make install passed; its scaffold command failed. This session changed only the failure-capture behavior; the new workflow result is pending.
+- Current milestone statuses:
+  - Go 1.26.12 + SDK v0.55.2 + CometBFT v0.40.1: VERIFIED FOR THE ISOLATED DEPENDENCY PROBE ONLY.
+  - Ignite v30.0.0-rc.2 source build/install: VERIFIED IN THE PRIOR TEMPORARY RUNNER.
+  - Ignite scaffold command: BLOCKED — dependency resolution failure; partial output capture now improved.
+  - Generated INDcoin app: NOT STARTED.
+  - App compilation/tests, local node, chain ID/prefix/denom runtime checks, signed transfers, 90/10 fee behavior, staking and validators: NOT STARTED.
+  - Public testnet/mainnet: NOT STARTED.
+- Not verified: whether the failing scaffold run produced useful partial source, whether the new artifact will upload, the exact upstream cause/fix for both missing test imports, SDK upgrade, generated app formatting/tests/build, local chain runtime or any economic behavior.
+- Next exact task: inspect the new Actions run and download its diagnostic artifact if present. Read the generated go.mod and source to identify whether Ignite completed file generation before its post-generation tidy failed. Then test any dependency workaround only inside the disposable workflow; do not add a replace or version override to INDcoin without proving it against the exact upstream source and CI. If the RC remains brittle, switch to the versioned Cosmos SDK v0.55.2 tutorial/application source path rather than pinning a moving or unsupported Ignite dependency set.
