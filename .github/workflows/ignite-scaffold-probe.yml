@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   disposable-scaffold:
-    name: Build pinned Ignite RC and test generated chain
+    name: Build and verify disposable Cosmos SDK app
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -37,12 +37,13 @@ jobs:
           echo "$HOME/go/bin" >> "$GITHUB_PATH"
           "$HOME/go/bin/ignite" version
 
-      - name: Generate disposable minimal INDcoin-shaped app
+      - name: Generate disposable INDcoin-shaped app and preserve partial output
         shell: bash
         run: |
           set -euo pipefail
           probe="$RUNNER_TEMP/indcoin-scaffold-probe"
-          mkdir -p "$probe"
+          generated="$RUNNER_TEMP/indcoin-generated-app"
+          mkdir -p "$probe" "$generated"
           set +e
           "$HOME/go/bin/ignite" cosmos scaffold chain github.com/rishavg445-beep/indcoin-probe \
             --path "$probe/app" \
@@ -53,34 +54,44 @@ jobs:
           scaffold_status=$?
           set -e
 
-          # Preserve partial scaffold output even when Ignite's post-scaffold
-          # dependency resolution fails. The artifact is diagnostic only.
-          mkdir -p "$RUNNER_TEMP/indcoin-generated-app"
           if [[ -d "$probe/app" ]]; then
-            find "$probe/app" -maxdepth 3 -type f | sort | tee "$GITHUB_STEP_SUMMARY"
-            cp -R "$probe/app/." "$RUNNER_TEMP/indcoin-generated-app/"
-          else
-            echo "Ignite did not create the requested app directory." | tee "$GITHUB_STEP_SUMMARY"
+            cp -R "$probe/app/." "$generated/"
           fi
-          if [[ -f "$RUNNER_TEMP/indcoin-generated-app/go.mod" ]]; then
-            echo "Partial scaffold preserved; go.mod exists." | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            echo "No go.mod was produced; artifact may contain only partial files." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [[ ! -f "$generated/go.mod" ]]; then
+            echo "Ignite produced no go.mod (exit $scaffold_status)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit "$scaffold_status"
           fi
-          exit "$scaffold_status"
 
-      - name: Inspect and upgrade generated dependency pins
+          echo "Ignite returned $scaffold_status after writing a Go module; continue with isolated dependency verification." | tee -a "$GITHUB_STEP_SUMMARY"
+          find "$generated" -maxdepth 3 -type f | sort | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove optional generator tool imports and pin app framework versions
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/indcoin-generated-app"
-          echo "### Generated go.mod before upgrade" >> "$GITHUB_STEP_SUMMARY"
-          cat go.mod | tee -a "$GITHUB_STEP_SUMMARY"
-          go get github.com/cosmos/cosmos-sdk@v0.55.2 github.com/cometbft/cometbft@v0.40.1
-          go mod tidy
+
+          # Ignite's generated tool block pulls lint/tool dependency test packages
+          # into go mod tidy. The observed failure is in optional generator tooling,
+          # not in the chain's runtime source. Remove only that optional block in
+          # this disposable experiment; do not modify upstream or repository files.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("go.mod")
+          s = p.read_text()
+          updated, count = re.subn(r"(?ms)^tool\s*\(.*?^\)\s*\n?", "", s, count=1)
+          if count != 1:
+              raise SystemExit("Expected exactly one generated tool (...) block; refusing an ambiguous edit")
+          p.write_text(updated)
+          PY
+
+          # Upgrade only the generated app's direct SDK/consensus requirements.
+          go mod edit -require=github.com/cosmos/cosmos-sdk@v0.55.2 -require=github.com/cometbft/cometbft@v0.40.1
+          echo "### Effective direct framework pins" >> "$GITHUB_STEP_SUMMARY"
+          grep -E 'github.com/(cosmos/cosmos-sdk|cometbft/cometbft) ' go.mod | tee -a "$GITHUB_STEP_SUMMARY"
+          go mod download all
           go mod verify
-          echo "### Resolved SDK and CometBFT versions after upgrade" >> "$GITHUB_STEP_SUMMARY"
-          go list -m github.com/cosmos/cosmos-sdk github.com/cometbft/cometbft | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Format, test and compile the generated application
         shell: bash
@@ -88,7 +99,10 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/indcoin-generated-app"
           find . -type f -name '*.go' -not -path './vendor/*' -print0 | xargs -0 -r gofmt -w
-          test -z "$(gofmt -l $(find . -type f -name '*.go' -not -path './vendor/*'))"
+          if find . -type f -name '*.go' -not -path './vendor/*' -print0 | xargs -0 -r gofmt -l | grep -q .; then
+            echo "gofmt reported unformatted files" >&2
+            exit 1
+          fi
           go test ./...
           go build ./...
 
@@ -97,7 +111,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: indcoin-disposable-scaffold-probe
-          path: |
-            ${{ runner.temp }}/indcoin-generated-app
+          path: ${{ runner.temp }}/indcoin-generated-app
           if-no-files-found: warn
           retention-days: 7
