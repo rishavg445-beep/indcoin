@@ -306,3 +306,29 @@ The 30-day target is an ambitious development sprint, not a promise of a product
   - Public testnet/mainnet: NOT STARTED.
 - Not verified: whether the failing scaffold run produced useful partial source, whether the new artifact will upload, the exact upstream cause/fix for both missing test imports, SDK upgrade, generated app formatting/tests/build, local chain runtime or any economic behavior.
 - Next exact task: inspect the new Actions run and download its diagnostic artifact if present. Read the generated go.mod and source to identify whether Ignite completed file generation before its post-generation tidy failed. Then test any dependency workaround only inside the disposable workflow; do not add a replace or version override to INDcoin without proving it against the exact upstream source and CI. If the RC remains brittle, switch to the versioned Cosmos SDK v0.55.2 tutorial/application source path rather than pinning a moving or unsupported Ignite dependency set.
+
+
+### 2026-12-28 — Disposable scaffold artifact inspected; CI experiment narrowed
+
+- Work completed: inspected all five required project documents from the default branch, the latest commits, the full Actions job log for run 52121546176, and downloaded/examined its diagnostic artifact (artifact ID 17980673511; SHA-256 `304865af8f9a628e13c91f1efd566d7d2efc5bc31c605825cf00b4a723307b22`). The artifact contains 55 generated files, including a real Cosmos SDK app constructor, daemon command, module wiring, tests, Makefile, proto configuration and go.mod. This proves Ignite generated a substantial disposable source tree before its post-generation dependency tidy failed; it does not prove the tree builds.
+- Exact failure confirmed from logs: `go mod tidy` attempts to resolve packages referenced by the optional generated Go `tool (...)` block. It fails because golangci-lint's ginkgolinter imports the absent `github.com/nunnatsa/ginkgolinter/types`, and a transitive libp2p QUIC test import requests the absent `github.com/quic-go/quic-go/integrationtests/tools/proxy` package from quic-go v0.67.0. The generated app go.mod initially pins Cosmos SDK v0.55.0 and CometBFT v0.40.0; its app config sets account prefix `ind` and default bond denom `uind`. Its generated config.yml still contains placeholder `token` allocations, and it does not yet establish the agreed local chain ID. These are known template defaults, not accepted INDcoin configuration.
+- Safe CI experiment changed: updated `.github/workflows/ignite-scaffold-probe.yml` so the disposable job continues when Ignite exits nonzero only if a generated go.mod exists; in the temporary artifact only, it removes the optional `tool (...)` block (with an exact-one-block guard), edits direct requirements to Cosmos SDK v0.55.2 and CometBFT v0.40.1, downloads/verifies dependencies, then runs gofmt, `go test ./...` and `go build ./...`. This is an experiment, not a production dependency override or accepted source change.
+- Files changed: `.github/workflows/ignite-scaffold-probe.yml`.
+- Workflow commit: `e55ed24b4e5f297b76d182ccdb2f408fd715f35d`; workflow blob SHA after write: `cf49e67aef2fd30fbf55f5e77caecb42c4cb6e72`.
+- Progress log update: this entry. The log was fetched immediately before editing; current blob SHA used: `3f6add5a75eeda2654d1a69589e9d8194335d23c`.
+- Tests/evidence: artifact ZIP integrity and file listing inspected locally; go.mod, config.yml and app prefix/denom source inspected. Local Go is v1.23.2, below the required Go 1.26.12, so no local app compilation was attempted. The previous Actions run 52121546176 is confirmed `failure` at the Ignite scaffold command, with the artifact upload step successful. No test/build success is claimed for the generated app.
+- Current milestone statuses:
+  - Go 1.26.12 + SDK v0.55.2 + CometBFT v0.40.1: VERIFIED FOR THE ISOLATED DEPENDENCY PROBE ONLY.
+  - Ignite RC source build/install: VERIFIED.
+  - Disposable scaffold source generation: VERIFIED TO HAVE PRODUCED 55 FILES; post-generation tidy failed.
+  - Generated app dependency upgrade/build/tests: IN PROGRESS — new isolated CI experiment pending.
+  - Production INDcoin Go app in repository: NOT STARTED.
+  - Local chain ID, genesis denomination cleanup, signed transfers, 90/10 fee behavior, staking and validators: NOT STARTED.
+  - Public testnet/mainnet: NOT STARTED.
+- Not verified: whether removing the optional tool block is sufficient to resolve all package graph issues; whether the SDK v0.55.2 / CometBFT v0.40.1 generated app compiles or tests; whether the app can initialize/start; whether generated module names, chain IDs and genesis are correct for INDcoin; or any economic/security behavior.
+- Official references checked 2026-12-28:
+  - Cosmos SDK v0.55.2 release: https://github.com/cosmos/cosmos-sdk/releases/tag/v0.55.2 (SDK's own module baseline uses CometBFT v0.40.0; chains should bump to v0.40.1).
+  - Cosmos SDK v0.55 upgrade reference: https://github.com/cosmos/cosmos-sdk/blob/main/UPGRADING.md (breaking application wiring changes).
+  - Ignite v30.0.0-rc.2 release: https://github.com/ignite/cli/releases/tag/v30.0.0-rc.2 (template baseline SDK v0.55.0 / CometBFT v0.40.0).
+  - Cosmos SDK app architecture and CometBFT responsibilities: https://github.com/cosmos/cosmos-sdk-docs/blob/main/docs/learn/intro/02-sdk-app-architecture.md .
+- Next exact task: inspect the Actions run triggered by workflow commit `e55ed24b4e5f297b76d182ccdb2f408fd715f35d`. If dependency download, tests and build pass, fetch and inspect the new artifact and validate/adjust INDcoin chain ID, denomination-only genesis and module metadata before importing reviewed source. If it still fails, use the exact new failure to decide whether to remove/adjust only a disposable tool dependency or switch to the official SDK v0.55.2 app wiring; do not commit the RC-generated app until a clean build and tests pass.
