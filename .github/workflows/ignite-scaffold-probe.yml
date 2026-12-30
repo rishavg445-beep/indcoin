@@ -65,6 +65,18 @@ jobs:
           echo "Ignite returned $scaffold_status after writing a Go module; continue with isolated dependency verification." | tee -a "$GITHUB_STEP_SUMMARY"
           find "$generated" -maxdepth 3 -type f | sort | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Generate required Go code from the scaffolded protobuf definitions
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$HOME/go/bin/ignite" cosmos generate proto-go --path "$RUNNER_TEMP/indcoin-generated-app" --yes
+          find "$RUNNER_TEMP/indcoin-generated-app" -type f -name '*.pb.go' -print | sort | tee -a "$GITHUB_STEP_SUMMARY"
+          count=$(find "$RUNNER_TEMP/indcoin-generated-app" -type f -name '*.pb.go' | wc -l)
+          if [[ "$count" -eq 0 ]]; then
+            echo "Proto generation produced no Go files; refusing to continue." >&2
+            exit 1
+          fi
+
       - name: Remove optional generator tool imports and pin app framework versions
         shell: bash
         run: |
