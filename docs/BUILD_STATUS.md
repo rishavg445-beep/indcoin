@@ -374,3 +374,23 @@ The 30-day target is an ambitious development sprint, not a promise of a product
   - Production INDcoin app, local chain startup, chain-ID/genesis runtime behavior, signed transfers, 90/10 fee distribution, staking/validators, wallet, explorer and public testnet: **NOT STARTED**.
 - Not verified: whether Ignite v30 RC proto generation succeeds in this generated app; whether generated Go files resolve the undefined types; whether tests/build then expose further source or SDK migration errors; whether app chain ID/genesis allocations are correct; and any runtime, transfer, fee, validator or security behavior.
 - Next exact task: inspect the Actions run triggered by commit `5c8c24316d9ee45952ced88035d64de3f5b95384`; read the full job log. If proto generation succeeds, require `go mod tidy`, `go mod verify`, `gofmt`, `go test ./...` and `go build ./...` to pass before accepting the artifact. If generation fails, diagnose its exact Buf/protoc/toolchain error and make only a narrow disposable-workflow correction. Do not import the generated app until clean tests/build and chain identity/genesis review are complete.
+
+
+### 2026-12-31 — Diagnose protobuf generation dependency ordering
+
+- Work completed: re-read the default-branch README, chain specification, roadmap, security policy, progress log and current workflow before changing anything. Inspected GitHub Actions run 52769334454 and full job log (job 163329787205). Go setup, Ignite build, disposable app scaffold and artifact preservation passed; protobuf generation failed before any app tests/build.
+- Exact failure: Ignite protobuf generation invoked go mod tidy and attempted to resolve packages imported by the generated optional Go tool block. The log shows missing github.com/nunnatsa/ginkgolinter/types and github.com/quic-go/quic-go/integrationtests/tools/proxy packages. The workflow removed that optional block only after protobuf generation, so cleanup was ordered too late.
+- Safe change: moved removal of the generated optional tool block to immediately after scaffold creation and before protobuf generation. Kept SDK v0.55.2 / CometBFT v0.40.1 direct version pinning, go mod tidy, go mod verify, formatting, tests and build in a later step. This remains a disposable experiment; no generated application code was imported into the production repository.
+- Files changed: .github/workflows/ignite-scaffold-probe.yml.
+- Workflow commit: 78b274a5e73c8ceb85038b0d864eaad5debdce50.
+- Checks/evidence: re-fetched workflow before edit and used its current blob SHA; GitHub update succeeded. Current run 52769334454 was inspected: protobuf generation failed; tests and application compilation were skipped. Its always() artifact upload succeeded (artifact ID 18248587079; 48,922 bytes). No test/build success is claimed.
+- Milestone status:
+  - Go 1.26.12 / SDK v0.55.2 / CometBFT v0.40.1: VERIFIED FOR ISOLATED DEPENDENCY PROBE ONLY.
+  - Ignite v30.0.0-rc.2 source build and disposable app scaffold: VERIFIED IN CI.
+  - Optional tool-block cleanup ordering: CORRECTED IN WORKFLOW; NOT YET EXECUTED.
+  - Protobuf generation: BLOCKED pending corrected run.
+  - Generated application tests/compilation: NOT VERIFIED.
+  - Production INDcoin app, local chain, signed transfers, fee policy, validators, wallet, explorer and public testnet: NOT STARTED.
+- Not verified: whether Ignite protobuf generation succeeds after optional tool removal; generated .pb.go output; application module resolution, go test ./..., go build ./..., runtime startup, genesis identity/allocation correctness, transfers, fees or validator behavior.
+- Official information rechecked 2026-12-31: Cosmos SDK supported-family documentation lists SDK 0.55.x and CometBFT 0.40.x as supported; SDK v0.55.2 release notes say it uses CometBFT v0.40.0 and recommend v0.40.1; Ignite v30 documentation confirms the ignite cosmos generate proto-go command. Sources: https://cosmos-docs.mintlify.app/sdk/latest/release-family ; https://github.com/cosmos/cosmos-sdk/releases/tag/v0.55.2 ; https://docs.ignite.com/nightly/cli-commands/cli-commands .
+- Next exact task: inspect the Actions run triggered by workflow commit 78b274a5e73c8ceb85038b0d864eaad5debdce50. Confirm that the tool block is removed before ignite cosmos generate proto-go, then inspect its full logs. If proto generation succeeds, continue through go mod tidy, go mod verify, gofmt, go test ./... and go build ./...; otherwise diagnose the next exact error. Do not import generated code until all app checks pass and chain ID/genesis allocations are reviewed.
