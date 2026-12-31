@@ -65,19 +65,7 @@ jobs:
           echo "Ignite returned $scaffold_status after writing a Go module; continue with isolated dependency verification." | tee -a "$GITHUB_STEP_SUMMARY"
           find "$generated" -maxdepth 3 -type f | sort | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Generate required Go code from the scaffolded protobuf definitions
-        shell: bash
-        run: |
-          set -euo pipefail
-          "$HOME/go/bin/ignite" cosmos generate proto-go --path "$RUNNER_TEMP/indcoin-generated-app" --yes
-          find "$RUNNER_TEMP/indcoin-generated-app" -type f -name '*.pb.go' -print | sort | tee -a "$GITHUB_STEP_SUMMARY"
-          count=$(find "$RUNNER_TEMP/indcoin-generated-app" -type f -name '*.pb.go' | wc -l)
-          if [[ "$count" -eq 0 ]]; then
-            echo "Proto generation produced no Go files; refusing to continue." >&2
-            exit 1
-          fi
-
-      - name: Remove optional generator tool imports and pin app framework versions
+      - name: Remove optional generator tool imports before protobuf generation
         shell: bash
         run: |
           set -euo pipefail
@@ -98,13 +86,27 @@ jobs:
           p.write_text(updated)
           PY
 
-          # Upgrade only the generated app's direct SDK/consensus requirements.
+
+      - name: Generate required Go code from the scaffolded protobuf definitions
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$HOME/go/bin/ignite" cosmos generate proto-go --path "$RUNNER_TEMP/indcoin-generated-app" --yes
+          find "$RUNNER_TEMP/indcoin-generated-app" -type f -name '*.pb.go' -print | sort | tee -a "$GITHUB_STEP_SUMMARY"
+          count=$(find "$RUNNER_TEMP/indcoin-generated-app" -type f -name '*.pb.go' | wc -l)
+          if [[ "$count" -eq 0 ]]; then
+            echo "Proto generation produced no Go files; refusing to continue." >&2
+            exit 1
+          fi
+
+      - name: Pin app framework versions and resolve dependencies after protobuf generation
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/indcoin-generated-app"
           go mod edit -require=github.com/cosmos/cosmos-sdk@v0.55.2 -require=github.com/cometbft/cometbft@v0.40.1
           echo "### Effective direct framework pins" >> "$GITHUB_STEP_SUMMARY"
           grep -E 'github.com/(cosmos/cosmos-sdk|cometbft/cometbft) ' go.mod | tee -a "$GITHUB_STEP_SUMMARY"
-          # The prior run showed go test rejected the untouched generated go.mod.
-          # Recompute the module graph after removing the optional tool block,
-          # then verify every downloaded module before tests/build.
           go mod tidy
           go mod verify
 
